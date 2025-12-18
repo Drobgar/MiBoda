@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Daniel Robles — Vida & Desempleo</title>
+
+  <style>
+    :root{
+      --bg0:#07070b;
+      --bg1:#0b0c14;
+      --card: rgba(255,255,255,.06);
+      --card2: rgba(255,255,255,.09);
+      --stroke: rgba(255,255,255,.10);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.70);
+      --muted2: rgba(255,255,255,.55);
+      --good:#72ffa8;
+      --warn:#ffd36f;
+      --bad:#ff6b8b;
+      --accent:#9b7bff;
+      --accent2:#55e0ff;
+      --shadow: 0 20px 70px rgba(0,0,0,.55);
+      --radius: 22px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      color:var(--text);
+      font-family:var(--sans);
+      background:
+        radial-gradient(1200px 700px at 20% 10%, rgba(155,123,255,.25), transparent 60%),
+        radial-gradient(900px 600px at 80% 30%, rgba(85,224,255,.18), transparent 55%),
+        radial-gradient(700px 600px at 50% 90%, rgba(255,107,139,.10), transparent 55%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      overflow-x:hidden;
+    }
+
+    /* Background particles */
+    .stars{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      opacity:.8;
+      filter: blur(.2px);
+      z-index:0;
+    }
+
+    .stars::before, .stars::after{
+      content:"";
+      position:absolute;
+      inset:-20%;
+      background-image:
+        radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,.55) 50%, transparent 55%),
+        radial-gradient(1px 1px at 30% 80%, rgba(255,255,255,.35) 50%, transparent 55%),
+        radial-gradient(1px 1px at 70% 15%, rgba(255,255,255,.45) 50%, transparent 55%),
+        radial-gradient(1px 1px at 80% 55%, rgba(255,255,255,.35) 50%, transparent 55%),
+        radial-gradient(1px 1px at 55% 70%, rgba(255,255,255,.40) 50%, transparent 55%),
+        radial-gradient(1px 1px at 45% 35%, rgba(255,255,255,.30) 50%, transparent 55%),
+        radial-gradient(1px 1px at 20% 55%, rgba(255,255,255,.25) 50%, transparent 55%);
+      background-size: 220px 220px;
+      transform: rotate(8deg);
+      animation: drift 26s linear infinite;
+    }
+    .stars::after{
+      background-size: 340px 340px;
+      opacity:.55;
+      transform: rotate(-10deg);
+      animation-duration: 42s;
+    }
+    @keyframes drift{
+      from{ transform: translate3d(0,0,0) rotate(8deg); }
+      to{ transform: translate3d(120px, -80px, 0) rotate(8deg); }
+    }
+
+    /* Layout */
+    .wrap{
+      position:relative;
+      z-index:1;
+      max-width:1100px;
+      margin:0 auto;
+      padding:28px 18px 70px;
+    }
+
+    .topbar{
+      display:flex;
+      gap:14px;
+      align-items:center;
+      justify-content:space-between;
+      padding:14px 16px;
+      border:1px solid var(--stroke);
+      background:linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.04));
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-width: 220px;
+    }
+    .logo{
+      width:38px; height:38px;
+      border-radius: 12px;
+      background:
+        radial-gradient(16px 16px at 30% 30%, rgba(255,255,255,.95), transparent 60%),
+        radial-gradient(30px 30px at 75% 70%, rgba(155,123,255,.70), transparent 60%),
+        radial-gradient(28px 28px at 20% 85%, rgba(85,224,255,.55), transparent 60%),
+        rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+      position:relative;
+      overflow:hidden;
+    }
+    .logo::after{
+      content:"";
+      position:absolute;
+      inset:-40%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.25), transparent);
+      transform: rotate(25deg);
+      animation: shine 3.8s ease-in-out infinite;
+    }
+    @keyframes shine{
+      0%, 55% { transform: translateX(-50%) rotate(25deg); opacity:0; }
+      70%     { opacity:.9; }
+      100%    { transform: translateX(50%) rotate(25deg); opacity:0; }
+    }
+
+    .brand h1{
+      font-size: 14px;
+      line-height:1.1;
+      margin:0;
+      letter-spacing:.2px;
+      font-weight:700;
+    }
+    .brand p{
+      margin:0;
+      font-size:12px;
+      color:var(--muted2);
+      font-family:var(--mono);
+    }
+
+    .controls{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .pill{
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      padding:10px 12px;
+      border-radius: 999px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      box-shadow: 0 12px 40px rgba(0,0,0,.25);
+      backdrop-filter: blur(10px);
+    }
+    .pill label{
+      font-size:12px;
+      color:var(--muted);
+      font-family: var(--mono);
+      user-select:none;
+      white-space:nowrap;
+    }
+    input[type="range"]{
+      width: 160px;
+      accent-color: var(--accent2);
+    }
+    .btn{
+      cursor:pointer;
+      border:1px solid rgba(255,255,255,.12);
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.06));
+      color: var(--text);
+      padding:10px 14px;
+      border-radius: 999px;
+      font-weight:700;
+      font-size:12px;
+      letter-spacing:.25px;
+      transition: transform .12s ease, border-color .12s ease, background .12s ease;
+      user-select:none;
+    }
+    .btn:hover{ transform: translateY(-1px); border-color: rgba(255,255,255,.20); }
+    .btn:active{ transform: translateY(0px) scale(.99); }
+
+    /* Hero */
+    .hero{
+      margin-top:18px;
+      padding:28px 22px;
+      border-radius: var(--radius);
+      border:1px solid rgba(255,255,255,.10);
+      background:
+        radial-gradient(900px 400px at 20% 15%, rgba(155,123,255,.20), transparent 65%),
+        radial-gradient(900px 450px at 85% 25%, rgba(85,224,255,.14), transparent 65%),
+        linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      box-shadow: var(--shadow);
+      position:relative;
+      overflow:hidden;
+      backdrop-filter: blur(10px);
+    }
+    .hero::after{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      border-radius: var(--radius);
+      background: linear-gradient(90deg, rgba(155,123,255,.35), rgba(85,224,255,.25), rgba(255,107,139,.20));
+      opacity:.18;
+      filter: blur(18px);
+      pointer-events:none;
+    }
+
+    .heroGrid{
+      display:grid;
+      grid-template-columns: 1.3fr .7fr;
+      gap:18px;
+      position:relative;
+      z-index:1;
+    }
+
+    .headline{
+      margin:0 0 10px;
+      font-size: clamp(26px, 3.7vw, 44px);
+      line-height:1.02;
+      letter-spacing:-.5px;
+    }
+    .headline .name{
+      background: linear-gradient(90deg, rgba(155,123,255,1), rgba(85,224,255,1), rgba(114,255,168,1));
+      -webkit-background-clip:text;
+      background-clip:text;
+      color: transparent;
+      text-shadow: 0 18px 60px rgba(0,0,0,.55);
+    }
+    .sub{
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height:1.55;
+      max-width: 70ch;
+    }
+
+    .heroStats{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+      align-content:start;
+    }
+    .stat{
+      padding:12px 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+    }
+    .stat .k{
+      font-size: 11px;
+      color: var(--muted2);
+      font-family: var(--mono);
+      margin-bottom:6px;
+    }
+    .stat .v{
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing:.2px;
+    }
+    .v.good{ color: var(--good); }
+    .v.warn{ color: var(--warn); }
+    .v.bad{ color: var(--bad); }
+
+    .monoBadge{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 12px;
+      border-radius: 999px;
+      border:1px dashed rgba(255,255,255,.18);
+      color: rgba(255,255,255,.82);
+      background: rgba(0,0,0,.18);
+      font-family: var(--mono);
+      font-size: 12px;
+      margin-top: 6px;
+      width: fit-content;
+    }
+    .dot{
+      width:10px; height:10px;
+      border-radius:999px;
+      background: rgba(114,255,168,.95);
+      box-shadow: 0 0 0 6px rgba(114,255,168,.12);
+      animation: pulse 1.6s ease-in-out infinite;
+    }
+    @keyframes pulse{
+      0%,100%{ transform:scale(1); opacity:.9;}
+      50%{ transform:scale(1.2); opacity:1;}
+    }
+
+    /* Sections */
+    .grid{
+      margin-top:16px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:16px;
+    }
+    @media (max-width: 900px){
+      .heroGrid{ grid-template-columns:1fr; }
+      .grid{ grid-template-columns:1fr; }
+      .brand{ min-width:auto; }
+      input[type="range"]{ width: 130px; }
+    }
+
+    .card{
+      border-radius: var(--radius);
+      border:1px solid rgba(255,255,255,.10);
+      background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.04));
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+      backdrop-filter: blur(10px);
+    }
+    .cardHeader{
+      padding:16px 16px 12px;
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:10px;
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+    .cardTitle{
+      margin:0;
+      font-size:14px;
+      letter-spacing:.2px;
+      font-weight:800;
+    }
+    .cardTitle small{
+      display:block;
+      font-size:11px;
+      margin-top:4px;
+      color: var(--muted2);
+      font-family: var(--mono);
+      font-weight:600;
+    }
+    .chip{
+      font-family: var(--mono);
+      font-size:11px;
+      padding:8px 10px;
+      border-radius: 999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.18);
+      color: rgba(255,255,255,.78);
+      white-space:nowrap;
+    }
+    .cardBody{ padding:14px 16px 16px; }
+
+    /* Timeline */
+    .timeline{
+      display:grid;
+      gap:10px;
+    }
+    .step{
+      display:grid;
+      grid-template-columns: 18px 1fr;
+      gap:12px;
+      align-items:flex-start;
+      padding:12px 12px;
+      border-radius: 18px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+      position:relative;
+    }
+    .pin{
+      width:14px; height:14px;
+      border-radius: 999px;
+      margin-top:3px;
+      background: linear-gradient(180deg, rgba(155,123,255,1), rgba(85,224,255,1));
+      box-shadow: 0 0 0 6px rgba(155,123,255,.12);
+    }
+    .step h3{
+      margin:0;
+      font-size:13px;
+      letter-spacing:.15px;
+    }
+    .step p{
+      margin:6px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height:1.5;
+    }
+
+    /* “Radar” progress */
+    .meterWrap{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:10px;
+    }
+    .meter{
+      padding:12px;
+      border-radius: 18px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+    }
+    .meterTop{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:8px;
+    }
+    .meterTop b{
+      font-size:12px;
+      letter-spacing:.2px;
+    }
+    .meterTop span{
+      font-family:var(--mono);
+      font-size:11px;
+      color: var(--muted2);
+    }
+    .bar{
+      height:10px;
+      border-radius:999px;
+      background: rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.10);
+      overflow:hidden;
+    }
+    .fill{
+      height:100%;
+      width:50%;
+      border-radius:999px;
+      background: linear-gradient(90deg, rgba(155,123,255,1), rgba(85,224,255,1), rgba(114,255,168,1));
+      box-shadow: 0 18px 60px rgba(85,224,255,.12);
+      transition: width .35s ease;
+    }
+
+    /* Console */
+    .console{
+      border-radius: 18px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.28);
+      padding:12px 12px 10px;
+      font-family: var(--mono);
+    }
+    .consoleTop{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:10px;
+      color: rgba(255,255,255,.78);
+      font-size:11px;
+    }
+    .lights{ display:flex; gap:6px; }
+    .light{ width:10px; height:10px; border-radius:999px; opacity:.9; }
+    .light.r{ background: rgba(255,107,139,.95); }
+    .light.y{ background: rgba(255,211,111,.95); }
+    .light.g{ background: rgba(114,255,168,.95); }
+    .consoleBody{
+      font-size:12px;
+      line-height:1.6;
+      color: rgba(255,255,255,.86);
+      max-height: 170px;
+      overflow:auto;
+      padding-right:6px;
+    }
+    .consoleBody .mut{ color: rgba(255,255,255,.58); }
+    .consoleBody code{ color: rgba(85,224,255,.95); }
+
+    /* Footer */
+    footer{
+      margin-top:16px;
+      padding:14px 16px;
+      border-radius: var(--radius);
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      color: var(--muted2);
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height:1.5;
+    }
+    .kbd{
+      display:inline-block;
+      padding:2px 6px;
+      border-radius:8px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.22);
+      color: rgba(255,255,255,.82);
+      font-family: var(--mono);
+      font-size: 11px;
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="stars"></div>
+
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>Archivo Personal <span class="muted">—</span> <span style="opacity:.9">Daniel Robles</span></h1>
+          <p>Vida · decisiones · desempleo · reinicio</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="pill">
+          <label for="hope">Esperanza</label>
+          <input id="hope" type="range" min="0" max="100" value="62" />
+        </div>
+        <div class="pill">
+          <label for="pressure">Presión</label>
+          <input id="pressure" type="range" min="0" max="100" value="48" />
+        </div>
+        <button class="btn" id="btnRestart" type="button">REINICIAR MODO GUERRERO</button>
+      </div>
+    </div>
+
+    <section class="hero">
+      <div class="heroGrid">
+        <div>
+          <h2 class="headline">
+            La vida de <span class="name">Daniel Robles</span>,<br>
+            cuando el <span style="color:rgba(255,255,255,.95)">Desempleo</span> te mira fijo.
+          </h2>
+          <p class="sub">
+            Esto no es un “qué pena”. Es un tablero de control: lo que duele, lo que se aprende, y lo que se ejecuta.
+            El desempleo no es tu identidad: es un estado. Y los estados se cambian con acciones.
+          </p>
+
+          <div class="monoBadge">
+            <span class="dot" aria-hidden="true"></span>
+            <span>Estado actual: <b id="estado">BUSCANDO SALIDA</b> · <span class="muted" id="fecha"></span></span>
+          </div>
+        </div>
+
+        <div class="heroStats">
+          <div class="stat">
+            <div class="k">AUTOESTIMA</div>
+            <div class="v warn" id="autoestima">67%</div>
+          </div>
+          <div class="stat">
+            <div class="k">DUDAS</div>
+            <div class="v bad" id="dudas">34%</div>
+          </div>
+          <div class="stat">
+            <div class="k">ACCIONES HOY</div>
+            <div class="v good" id="acciones">3</div>
+          </div>
+          <div class="stat">
+            <div class="k">OPORTUNIDADES</div>
+            <div class="v warn" id="oportunidades">EN PROCESO</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <header class="cardHeader">
+          <h3 class="cardTitle">Línea de tiempo (la real, sin filtros)
+            <small>“Caer no es fracasar. Quedarte ahí sí.”</small>
+          </h3>
+          <div class="chip">TIMELINE.v1</div>
+        </header>
+        <div class="cardBody">
+          <div class="timeline">
+            <div class="step">
+              <div class="pin" aria-hidden="true"></div>
+              <div>
+                <h3>1) El golpe: “No te renovamos.”</h3>
+                <p>
+                  El cerebro se pone dramático: “se acabó”. Mentira. Se acabó <span style="color:rgba(255,255,255,.88)">ese</span> camino.
+                  Tú sigues. Y sigues con capacidad.
+                </p>
+              </div>
+            </div>
+
+            <div class="step">
+              <div class="pin" aria-hidden="true" style="background:linear-gradient(180deg, rgba(255,211,111,1), rgba(255,107,139,1)); box-shadow: 0 0 0 6px rgba(255,211,111,.12);"></div>
+              <div>
+                <h3>2) La niebla: CVs, silencio, “ya te llamaremos”.</h3>
+                <p>
+                  Aquí el desempleo intenta que te creas invisible. Tu trabajo es simple: <b>hacer ruido con resultados</b>.
+                  Portafolio, proyectos, contactos, constancia.
+                </p>
+              </div>
+            </div>
+
+            <div class="step">
+              <div class="pin" aria-hidden="true" style="background:linear-gradient(180deg, rgba(85,224,255,1), rgba(114,255,168,1)); box-shadow: 0 0 0 6px rgba(85,224,255,.12);"></div>
+              <div>
+                <h3>3) El giro: “Me entreno y me reconstruyo”.</h3>
+                <p>
+                  El desempleo deja de ser un monstruo y pasa a ser un entrenador cabrón: te enseña disciplina,
+                  foco y humildad… pero tú decides el plan.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <header class="cardHeader">
+          <h3 class="cardTitle">Panel de control: salir del desempleo
+            <small>Sube la esperanza, pero no con fe: con movimiento.</small>
+          </h3>
+          <div class="chip">DASHBOARD</div>
+        </header>
+        <div class="cardBody">
+          <div class="meterWrap">
+            <div class="meter">
+              <div class="meterTop"><b>Ritmo de búsqueda</b><span id="m1t">2/5</span></div>
+              <div class="bar"><div class="fill" id="m1" style="width:40%"></div></div>
+            </div>
+            <div class="meter">
+              <div class="meterTop"><b>Habilidades vendibles</b><span id="m2t">3/5</span></div>
+              <div class="bar"><div class="fill" id="m2" style="width:60%"></div></div>
+            </div>
+            <div class="meter">
+              <div class="meterTop"><b>Marca personal (que te encuentren)</b><span id="m3t">2/5</span></div>
+              <div class="bar"><div class="fill" id="m3" style="width:40%"></div></div>
+            </div>
+
+            <div class="console" aria-label="Consola de narrativa">
+              <div class="consoleTop">
+                <div class="lights" aria-hidden="true">
+                  <span class="light r"></span><span class="light y"></span><span class="light g"></span>
+                </div>
+                <div>terminal://daniel-robles/realidad</div>
+              </div>
+              <div class="consoleBody" id="log">
+                <div><span class="mut">[INFO]</span> Estado inicial cargado.</div>
+                <div><span class="mut">[TIP]</span> Ajusta <code>Esperanza</code> y <code>Presión</code> para ver la narrativa cambiar.</div>
+                <div><span class="mut">[OBJ]</span> Hoy: 1 microacción real + 1 mejora de CV + 1 contacto.</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <footer>
+      Atajos: <span class="kbd">↑</span>/<span class="kbd">↓</span> cambia Esperanza ·
+      <span class="kbd">←</span>/<span class="kbd">→</span> cambia Presión ·
+      <span class="kbd">R</span> reinicia el modo.
+      <br>
+      Nota: Este HTML es “polluo” a posta: efectos, paneles y narrativa. Tú lo abres y parece una web de peli.
+    </footer>
+  </div>
+
+  <script>
+    const $ = (id)=>document.getElementById(id);
+
+    const hope = $("hope");
+    const pressure = $("pressure");
+    const btn = $("btnRestart");
+
+    const estado = $("estado");
+    const fecha = $("fecha");
+
+    const autoestima = $("autoestima");
+    const dudas = $("dudas");
+    const acciones = $("acciones");
+    const oportunidades = $("oportunidades");
+
+    const m1 = $("m1"), m2 = $("m2"), m3 = $("m3");
+    const m1t = $("m1t"), m2t = $("m2t"), m3t = $("m3t");
+    const log = $("log");
+
+    function nowStamp(){
+      const d = new Date();
+      return d.toLocaleString("es-ES", { dateStyle:"medium", timeStyle:"short" });
+    }
+    fecha.textContent = nowStamp();
+
+    function clamp(n,min,max){ return Math.max(min, Math.min(max,n)); }
+
+    function addLog(type, msg){
+      const line = document.createElement("div");
+      const tag = document.createElement("span");
+      tag.className = "mut";
+      tag.textContent = `[${type}]`;
+      line.appendChild(tag);
+      line.appendChild(document.createTextNode(" " + msg));
+      log.appendChild(line);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function gradeColor(value){
+      // returns class name for % values
+      if (value >= 72) return "good";
+      if (value >= 45) return "warn";
+      return "bad";
+    }
+
+    function setStat(el, value){
+      el.classList.remove("good","warn","bad");
+      el.classList.add(gradeColor(value));
+      el.textContent = value + "%";
+    }
+
+    function narrative(h, p){
+      // Simple narrative engine:
+      // h -> hope, p -> pressure
+      const balance = h - p;
+
+      let s, opp, act;
+      if (balance >= 35){
+        s = "ENFOCADO Y CON HAMBRE";
+        opp = "LLAMADAS ABIERTAS";
+        act = 4;
+      } else if (balance >= 10){
+        s = "BUSCANDO SALIDA";
+        opp = "EN PROCESO";
+        act = 3;
+      } else if (balance >= -10){
+        s = "RESISTIENDO";
+        opp = "SILENCIO RARO";
+        act = 2;
+      } else {
+        s = "NIEBLA TOTAL";
+        opp = "CUESTA ARRANCAR";
+        act = 1;
+      }
+
+      estado.textContent = s;
+      oportunidades.textContent = opp;
+      acciones.textContent = String(act);
+
+      // stats
+      const auto = clamp(Math.round(40 + h*0.6 - p*0.25), 5, 99);
+      const dud  = clamp(Math.round(65 - h*0.35 + p*0.45), 5, 99);
+      setStat(autoestima, auto);
+      setStat(dudas, dud);
+
+      // meters derived
+      const ritmo = clamp(Math.round((h*0.35 + (100-p)*0.25)/20), 1, 5);
+      const skills= clamp(Math.round((h*0.30 + (100-p)*0.20)/20)+1, 1, 5);
+      const marca = clamp(Math.round((h*0.25 + (100-p)*0.30)/20), 1, 5);
+
+      m1.style.width = (ritmo*20) + "%";
+      m2.style.width = (skills*20) + "%";
+      m3.style.width = (marca*20) + "%";
+
+      m1t.textContent = `${ritmo}/5`;
+      m2t.textContent = `${skills}/5`;
+      m3t.textContent = `${marca}/5`;
+
+      return {balance, auto, dud, ritmo, skills, marca};
+    }
+
+    function tick(){
+      const h = Number(hope.value);
+      const p = Number(pressure.value);
+      const r = narrative(h,p);
+
+      // only log occasionally to avoid spam
+      window.__last = window.__last || {h: h, p: p};
+      const dh = Math.abs(h - window.__last.h);
+      const dp = Math.abs(p - window.__last.p);
+
+      if (dh + dp >= 18){
+        const mood =
+          r.balance >= 35 ? "Modo depredador: ejecutas y no lloras." :
+          r.balance >= 10 ? "Modo estable: paso a paso, pero firme." :
+          r.balance >= -10 ? "Modo supervivencia: necesitas estructura." :
+          "Modo niebla: toca cortar ruido y volver al plan.";
+
+        addLog("STATE", `Esperanza=${h} · Presión=${p} → ${mood}`);
+        window.__last = {h, p};
+      }
+    }
+
+    hope.addEventListener("input", tick);
+    pressure.addEventListener("input", tick);
+
+    btn.addEventListener("click", ()=>{
+      hope.value = 62;
+      pressure.value = 48;
+      // clear log but keep first lines vibe
+      log.innerHTML = "";
+      addLog("INFO", "Reinicio completado.");
+      addLog("HIT",  "Daniel Robles decide que el desempleo no manda.");
+      addLog("PLAN", "1) CV afilado · 2) Portfolio visible · 3) Contacto humano · 4) Repetir mañana.");
+      tick();
+    });
+
+    // keyboard shortcuts
+    document.addEventListener("keydown", (e)=>{
+      const step = e.shiftKey ? 10 : 5;
+      const k = e.key.toLowerCase();
+      if (e.key === "ArrowUp"){ hope.value = clamp(Number(hope.value)+step,0,100); tick(); }
+      if (e.key === "ArrowDown"){ hope.value = clamp(Number(hope.value)-step,0,100); tick(); }
+      if (e.key === "ArrowRight"){ pressure.value = clamp(Number(pressure.value)+step,0,100); tick(); }
+      if (e.key === "ArrowLeft"){ pressure.value = clamp(Number(pressure.value)-step,0,100); tick(); }
+      if (k === "r"){ btn.click(); }
+    });
+
+    // initial render
+    tick();
+  </script>
+</body>
+</html>
